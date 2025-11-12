@@ -1,0 +1,26 @@
+- name: Install prerequisites
+  apt:
+    name: [apache2, libapache2-mod-php, php, wget, unzip]
+    state: present
+  when: ansible_os_family == 'Debian'
+
+- name: Download and install Nagios Core (short/illustrative)
+  shell: |
+    set -e
+    cd /tmp
+    if [ ! -d /tmp/nagioscore ]; then
+      mkdir -p /tmp/nagioscore
+    fi
+    # This is a placeholder. For production follow Nagios install docs.
+  args:
+    creates: /usr/local/nagios
+
+- name: Copy nagios cfg example
+  copy:
+    src: ../../nagios/objects/web.cfg
+    dest: /usr/local/nagios/etc/objects/web.cfg
+
+- name: Restart apache
+  service:
+    name: apache2
+    state: restarted

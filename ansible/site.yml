@@ -1,0 +1,10 @@
+- hosts: webservers
+  become: yes
+  roles:
+    - common
+    - web
+
+- hosts: nagios
+  become: yes
+  roles:
+    - nagios_server

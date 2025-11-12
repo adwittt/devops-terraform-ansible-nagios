@@ -1,0 +1,36 @@
+- name: Install required packages
+  apt:
+    name: [nginx, python3, python3-venv, git]
+    state: present
+  when: ansible_os_family == 'Debian'
+
+- name: Deploy app code
+  git:
+    repo: "{{ lookup('env','REPO_URL') | default('https://github.com/example/simple-flask-app.git') }}"
+    dest: /opt/app
+
+- name: Create virtualenv
+  command: python3 -m venv /opt/app/venv creates=/opt/app/venv
+
+- name: Create systemd service file for app
+  copy:
+    dest: /etc/systemd/system/simpleapp.service
+    content: |
+      [Unit]
+      Description=Simple Flask App
+      After=network.target
+
+      [Service]
+      User=deploy
+      WorkingDirectory=/opt/app
+      ExecStart=/opt/app/venv/bin/python /opt/app/app.py
+      Restart=always
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Start and enable app service
+  systemd:
+    name: simpleapp
+    enabled: yes
+    state: started
